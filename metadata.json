@@ -1,0 +1,8 @@
+{
+  "name": "Health Synapse",
+  "description": "AI-powered healthcare platform with modern, clean minimalism.",
+  "requestFramePermissions": [
+    "camera"
+  ],
+  "majorCapabilities": []
+}
