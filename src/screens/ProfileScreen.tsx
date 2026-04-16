@@ -1,6 +1,18 @@
 import { User, Settings, Shield, Bell, Moon, ChevronRight, LogOut } from 'lucide-react';
 
-export default function ProfileScreen({ onNavigate, isDarkMode, setIsDarkMode }: { onNavigate: (s: string) => void, isDarkMode: boolean, setIsDarkMode: (v: boolean) => void }) {
+export default function ProfileScreen({ 
+  onNavigate, 
+  isDarkMode, 
+  setIsDarkMode,
+  userRole,
+  setUserRole
+}: { 
+  onNavigate: (s: string) => void, 
+  isDarkMode: boolean, 
+  setIsDarkMode: (v: boolean) => void,
+  userRole?: 'patient' | 'doctor',
+  setUserRole?: (role: 'patient' | 'doctor') => void
+}) {
   return (
     <div className="px-6 py-4 space-y-6">
       {/* Profile Header */}
@@ -68,6 +80,30 @@ export default function ProfileScreen({ onNavigate, isDarkMode, setIsDarkMode }:
             </div>
           </div>
         </div>
+
+        {setUserRole && (
+          <div>
+            <h3 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 px-2">App Mode</h3>
+            <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-[0_4px_12px_rgba(0,0,0,0.05)] border border-slate-100 dark:border-slate-700/50 overflow-hidden">
+              <div className="w-full flex items-center justify-between p-4">
+                <div className="flex items-center gap-3">
+                  <User className="w-5 h-5 text-slate-400" />
+                  <span className="font-medium text-slate-700 dark:text-slate-200">Doctor Portal</span>
+                </div>
+                <button 
+                  onClick={() => {
+                    const newRole = userRole === 'doctor' ? 'patient' : 'doctor';
+                    setUserRole(newRole);
+                    onNavigate(newRole === 'doctor' ? 'doctor-dashboard' : 'dashboard');
+                  }}
+                  className={`w-10 h-6 rounded-full relative transition-colors ${userRole === 'doctor' ? 'bg-blue-500' : 'bg-slate-300 dark:bg-slate-600'}`}
+                >
+                  <div className={`absolute top-1 w-4 h-4 bg-white rounded-full transition-all ${userRole === 'doctor' ? 'right-1' : 'left-1'}`}></div>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
 
         <button className="w-full flex items-center justify-center gap-2 p-4 text-red-500 font-medium hover:bg-red-50 dark:hover:bg-red-900/10 rounded-2xl transition-colors mt-8">
           <LogOut className="w-5 h-5" />

@@ -16,9 +16,16 @@ import WearableScreen from './screens/WearableScreen';
 import ReportScreen from './screens/ReportScreen';
 import PrivacyScreen from './screens/PrivacyScreen';
 
+import DoctorBottomNav from './components/DoctorBottomNav';
+import DoctorDashboardScreen from './screens/doctor/DoctorDashboardScreen';
+import PatientDetailScreen from './screens/doctor/PatientDetailScreen';
+import DoctorAlertsScreen from './screens/doctor/DoctorAlertsScreen';
+import DoctorMessagesScreen from './screens/doctor/DoctorMessagesScreen';
+
 export default function App() {
   const [currentScreen, setCurrentScreen] = useState('onboarding');
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [userRole, setUserRole] = useState<'patient' | 'doctor'>('patient');
 
   useEffect(() => {
     if (isDarkMode) {
@@ -29,13 +36,27 @@ export default function App() {
   }, [isDarkMode]);
 
   const renderScreen = () => {
+    if (userRole === 'doctor') {
+      switch (currentScreen) {
+        case 'doctor-dashboard': return <DoctorDashboardScreen onNavigate={setCurrentScreen} />;
+        case 'patient-detail': return <PatientDetailScreen onBack={() => setCurrentScreen('doctor-dashboard')} />;
+        case 'doctor-alerts': return <DoctorAlertsScreen />;
+        case 'doctor-messages': return <DoctorMessagesScreen />;
+        case 'profile': return <ProfileScreen onNavigate={setCurrentScreen} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} userRole={userRole} setUserRole={setUserRole} />;
+        default: return <DoctorDashboardScreen onNavigate={setCurrentScreen} />;
+      }
+    }
+
     switch (currentScreen) {
-      case 'onboarding': return <OnboardingScreen onComplete={() => setCurrentScreen('dashboard')} />;
+      case 'onboarding': return <OnboardingScreen onComplete={(role) => {
+        setUserRole(role);
+        setCurrentScreen(role === 'doctor' ? 'doctor-dashboard' : 'dashboard');
+      }} />;
       case 'dashboard': return <DashboardScreen onNavigate={setCurrentScreen} />;
       case 'chat': return <ChatScreen />;
       case 'food': return <FoodScreen onBack={() => setCurrentScreen('dashboard')} />;
       case 'tracking': return <TrackingScreen />;
-      case 'profile': return <ProfileScreen onNavigate={setCurrentScreen} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />;
+      case 'profile': return <ProfileScreen onNavigate={setCurrentScreen} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} userRole={userRole} setUserRole={setUserRole} />;
       case 'wearable': return <WearableScreen onBack={() => setCurrentScreen('dashboard')} />;
       case 'report': return <ReportScreen onBack={() => setCurrentScreen('dashboard')} />;
       case 'privacy': return <PrivacyScreen onBack={() => setCurrentScreen('profile')} />;
@@ -75,8 +96,10 @@ export default function App() {
         </div>
 
         {/* Bottom Navigation */}
-        {currentScreen !== 'onboarding' && currentScreen !== 'food' && (
-          <BottomNav currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} />
+        {currentScreen !== 'onboarding' && currentScreen !== 'food' && currentScreen !== 'patient-detail' && (
+          userRole === 'doctor' 
+            ? <DoctorBottomNav currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} />
+            : <BottomNav currentScreen={currentScreen} setCurrentScreen={setCurrentScreen} />
         )}
       </div>
     </div>
